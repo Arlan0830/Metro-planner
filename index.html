@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Subway Planner</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- 시작 화면 -->
+    <div id="startScreen">
+
+        <h1>🚇 Subway Planner</h1>
+
+        <p>
+            나만의 지하철 노선을 설계하고,<br>
+            승객을 목적지까지 효율적으로 운송하세요.
+        </p>
+
+        <button id="startButton">
+            ▶ START
+        </button>
+
+    </div>
+
+    <!-- 게임 화면 -->
+    <div id="gameScreen">
+
+        <!-- 상단 정보 -->
+        <header id="topBar">
+
+            <div class="status">
+                ⭐ Score
+                <span id="score">0</span>
+            </div>
+
+            <div class="status">
+                👥 Passengers
+                <span id="passengerCount">0</span>
+            </div>
+
+            <div class="status">
+                🚉 Stations
+                <span id="stationCount">0</span>
+            </div>
+
+            <div class="status">
+                🚆 Trains
+                <span id="trainCount">1</span>
+            </div>
+
+            <div class="status">
+                ⏱ Time
+                <span id="timer">00:00</span>
+            </div>
+
+        </header>
+
+        <!-- 게임 맵 -->
+        <main id="gameArea">
+
+            <canvas id="gameCanvas"></canvas>
+
+        </main>
+
+        <!-- 오른쪽 메뉴 -->
+        <aside id="sideMenu">
+
+            <h2>Tools</h2>
+
+            <button id="createLine">
+                ➕ Create Line
+            </button>
+
+            <button id="deleteLine">
+                ❌ Delete Line
+            </button>
+
+            <button id="addTrain">
+                🚆 Add Train
+            </button>
+
+            <button id="pauseGame">
+                ⏸ Pause
+            </button>
+
+            <button id="restartGame">
+                🔄 Restart
+            </button>
+
+        </aside>
+
+    </div>
+
+    <!-- 게임 오버 화면 -->
+    <div id="gameOverScreen">
+
+        <h1>GAME OVER</h1>
+
+        <p>
+            한 역이 혼잡 상태에 도달했습니다.
+        </p>
+
+        <h2>
+            Final Score :
+            <span id="finalScore">0</span>
+        </h2>
+
+        <button id="retryButton">
+            ▶ PLAY AGAIN
+        </button>
+
+    </div>
+
+    <script src="script.js"></script>
+
+</body>
+
+</html> /* ===========================
+   기본 설정
+=========================== */
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+
+    font-family:"Segoe UI",sans-serif;
+
+    background:#f5f5f5;
+
+    overflow:hidden;
+
+    user-select:none;
+
+}
+
+
+/* ===========================
+   시작 화면
+=========================== */
+
+#startScreen{
+
+    position:absolute;
+
+    width:100%;
+    height:100%;
+
+    display:flex;
+
+    flex-direction:column;
+
+    justify-content:center;
+
+    align-items:center;
+
+    background:linear-gradient(135deg,#fafafa,#ececec);
+
+    z-index:100;
+
+}
+
+#startScreen h1{
+
+    font-size:70px;
+
+    margin-bottom:20px;
+
+    color:#222;
+
+}
+
+#startScreen p{
+
+    font-size:22px;
+
+    color:#666;
+
+    text-align:center;
+
+    line-height:40px;
+
+    margin-bottom:50px;
+
+}
+
+#startButton{
+
+    width:250px;
+
+    height:65px;
+
+    border:none;
+
+    border-radius:18px;
+
+    background:#1abc9c;
+
+    color:white;
+
+    font-size:24px;
+
+    cursor:pointer;
+
+    transition:.3s;
+
+}
+
+#startButton:hover{
+
+    transform:scale(1.05);
+
+    background:#16a085;
+
+}
+
+
+/* ===========================
+   게임 화면
+=========================== */
+
+#gameScreen{
+
+    display:flex;
+
+    width:100vw;
+
+    height:100vh;
+
+}
+
+
+/* ===========================
+   상단 바
+=========================== */
+
+#topBar{
+
+    position:absolute;
+
+    top:0;
+
+    left:0;
+
+    width:100%;
+
+    height:70px;
+
+    background:white;
+
+    display:flex;
+
+    align-items:center;
+
+    justify-content:space-evenly;
+
+    box-shadow:0 3px 10px rgba(0,0,0,.12);
+
+    z-index:50;
+
+}
+
+.status{
+
+    font-size:20px;
+
+    font-weight:bold;
+
+    color:#333;
+
+}
+
+.status span{
+
+    color:#1abc9c;
+
+}
+
+
+/* ===========================
+   게임 영역
+=========================== */
+
+#gameArea{
+
+    width:calc(100% - 280px);
+
+    height:100%;
+
+    margin-top:70px;
+
+    background:#f8f8f8;
+
+}
+
+#gameCanvas{
+
+    width:100%;
+
+    height:100%;
+
+    display:block;
+
+}
+
+
+/* ===========================
+   오른쪽 메뉴
+=========================== */
+
+#sideMenu{
+
+    width:280px;
+
+    margin-top:70px;
+
+    background:white;
+
+    border-left:2px solid #e0e0e0;
+
+    display:flex;
+
+    flex-direction:column;
+
+    align-items:center;
+
+    padding-top:30px;
+
+}
+
+#sideMenu h2{
+
+    margin-bottom:25px;
+
+    color:#444;
+
+}
+
+#sideMenu button{
+
+    width:210px;
+
+    height:55px;
+
+    margin:10px;
+
+    border:none;
+
+    border-radius:12px;
+
+    background:#3498db;
+
+    color:white;
+
+    font-size:18px;
+
+    cursor:pointer;
+
+    transition:.25s;
+
+}
+
+#sideMenu button:hover{
+
+    transform:translateY(-3px);
+
+    background:#2980b9;
+
+}
+
+
+/* ===========================
+   게임 오버 화면
+=========================== */
+
+#gameOverScreen{
+
+    position:absolute;
+
+    width:100%;
+
+    height:100%;
+
+    top:0;
+
+    left:0;
+
+    background:rgba(0,0,0,.75);
+
+    display:none;
+
+    flex-direction:column;
+
+    justify-content:center;
+
+    align-items:center;
+
+    color:white;
+
+    z-index:200;
+
+}
+
+#gameOverScreen h1{
+
+    font-size:70px;
+
+    margin-bottom:25px;
+
+}
+
+#gameOverScreen p{
+
+    font-size:24px;
+
+    margin-bottom:20px;
+
+}
+
+#gameOverScreen h2{
+
+    margin-bottom:40px;
+
+}
+
+#retryButton{
+
+    width:240px;
+
+    height:60px;
+
+    border:none;
+
+    border-radius:15px;
+
+    background:#1abc9c;
+
+    color:white;
+
+    font-size:22px;
+
+    cursor:pointer;
+
+}
+
+#retryButton:hover{
+
+    background:#16a085;
+
+}
+
+
+/* ===========================
+   부드러운 애니메이션
+=========================== */
+
+button{
+
+    transition:0.25s;
+
+}
+
+button:active{
+
+    transform:scale(.95);
+
+}// ===============================
+// Subway Planner
+// Version 0.1
+// ===============================
+
+// Canvas
+
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+
+// 화면 크기
+
+resizeCanvas();
+
+window.addEventListener("resize", resizeCanvas);
+
+function resizeCanvas(){
+
+    canvas.width = canvas.clientWidth;
+    canvas.height = canvas.clientHeight;
+
+}
+
+// UI
+
+const startScreen=document.getElementById("startScreen");
+const startButton=document.getElementById("startButton");
+
+const stationCount=document.getElementById("stationCount");
+
+// 게임 상태
+
+let playing=false;
+
+// 역 목록
+
+const stations=[];
+
+// 노선 목록
+
+const lines=[];
+
+// 드래그
+
+let selectedStation=null;class Station{
+
+    constructor(x,y,type){
+
+        this.x=x;
+        this.y=y;
+
+        this.type=type;
+
+        this.radius=18;
+
+    }
+
+    draw(){
+
+        ctx.lineWidth=4;
+
+        ctx.strokeStyle="#222";
+
+        ctx.fillStyle="white";
+
+        if(this.type==="circle"){
+
+            ctx.beginPath();
+            ctx.arc(this.x,this.y,this.radius,0,Math.PI*2);
+
+            ctx.fill();
+            ctx.stroke();
+
+        }
+
+        if(this.type==="square"){
+
+            ctx.fillRect(
+                this.x-this.radius,
+                this.y-this.radius,
+                this.radius*2,
+                this.radius*2
+            );
+
+            ctx.strokeRect(
+                this.x-this.radius,
+                this.y-this.radius,
+                this.radius*2,
+                this.radius*2
+            );
+
+        }
+
+        if(this.type==="triangle"){
+
+            ctx.beginPath();
+
+            ctx.moveTo(this.x,this.y-this.radius);
+
+            ctx.lineTo(
+                this.x-this.radius,
+                this.y+this.radius
+            );
+
+            ctx.lineTo(
+                this.x+this.radius,
+                this.y+this.radius
+            );
+
+            ctx.closePath();
+
+            ctx.fill();
+
+            ctx.stroke();
+
+        }
+
+    }
+
+}class Line{
+
+    constructor(a,b){
+
+        this.a=a;
+        this.b=b;
+
+    }
+
+    draw(){
+
+        ctx.strokeStyle="#e74c3c";
+
+        ctx.lineWidth=8;
+
+        ctx.beginPath();
+
+        ctx.moveTo(this.a.x,this.a.y);
+
+        ctx.lineTo(this.b.x,this.b.y);
+
+        ctx.stroke();
+
+    }
+
+}function createStation(){
+
+    const types=[
+        "circle",
+        "square",
+        "triangle"
+    ];
+
+    const type=types[Math.floor(Math.random()*3)];
+
+    const x=80+Math.random()*(canvas.width-160);
+
+    const y=80+Math.random()*(canvas.height-160);
+
+    stations.push(
+
+        new Station(x,y,type)
+
+    );
+
+    stationCount.textContent=stations.length;
+
+}startButton.onclick=()=>{
+
+    startScreen.style.display="none";
+
+    playing=true;
+
+    createStation();
+
+    setInterval(()=>{
+
+        if(playing){
+
+            createStation();
+
+        }
+
+    },5000);
+
+}canvas.addEventListener("mousedown",(e)=>{
+
+    const rect=canvas.getBoundingClientRect();
+
+    const x=e.clientX-rect.left;
+
+    const y=e.clientY-rect.top;
+
+    for(const station of stations){
+
+        const dx=x-station.x;
+
+        const dy=y-station.y;
+
+        const d=Math.sqrt(dx*dx+dy*dy);
+
+        if(d<station.radius+10){
+
+            selectedStation=station;
+
+            break;
+
+        }
+
+    }
+
+});
+
+canvas.addEventListener("mouseup",(e)=>{
+
+    if(!selectedStation)return;
+
+    const rect=canvas.getBoundingClientRect();
+
+    const x=e.clientX-rect.left;
+
+    const y=e.clientY-rect.top;
+
+    for(const station of stations){
+
+        if(station===selectedStation)continue;
+
+        const dx=x-station.x;
+
+        const dy=y-station.y;
+
+        const d=Math.sqrt(dx*dx+dy*dy);
+
+        if(d<station.radius+10){
+
+            lines.push(
+
+                new Line(selectedStation,station)
+
+            );
+
+        }
+
+    }
+
+    selectedStation=null;
+
+});function update(){
+
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+
+    for(const line of lines){
+
+        line.draw();
+
+    }
+
+    for(const station of stations){
+
+        station.draw();
+
+    }
+
+    requestAnimationFrame(update);
+
+}
+
+update();
